@@ -22,6 +22,7 @@ export default defineConfig({
     popover: "src/popover/index.ts",
     portal: "src/portal/index.ts",
     positioner: "src/positioner/index.ts",
+    "preview-card": "src/preview-card/index.ts",
     progress: "src/progress/index.ts",
     "radio-group": "src/radio-group/index.ts",
     "scroll-area": "src/scroll-area/index.ts",

@@ -18,6 +18,7 @@ export * from "./otp-field";
 export * from "./popover";
 export * from "./portal";
 export * from "./positioner";
+export * from "./preview-card";
 export * from "./progress";
 export * from "./radio-group";
 export * from "./scroll-area";

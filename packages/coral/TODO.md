@@ -44,7 +44,7 @@ Coral은 WAI-ARIA APG 목록을 컴포넌트 목록으로 그대로 구현하지
 - [x] Number Field — Coral에서는 NumberInput으로 네이티브 숫자 입력과 증감 버튼을 제공한다.
 - [x] OTP Field — Root, Label, Control, Input, HiddenInput, Separator로 숫자·영문·영숫자 인증번호를 조합한다.
 - [x] Popover — 비모달 패널의 Parts, 제목·설명 자동 연결, 상대 배치·화면 경계 보정과 포커스·닫기를 제공한다.
-- [ ] Preview Card (popover 선행)
+- [x] Preview Card — 링크 미리보기와 내부 링크·버튼 조작, 지연 열기·닫기, 호버 이동 유지와 키보드 포커스·Escape 복원을 제공한다.
 - [x] Progress — 확정·불확정 상태와 값 포맷·Parts를 제공한다.
 - [x] Radio — 별도 컴포넌트 없이 Radio Group의 Item으로 제공한다.
 - [x] Radio Group — 네이티브 fieldset, legend, label과 radio input으로 단일 선택 그룹을 제공한다.

@@ -29,6 +29,7 @@ import { OtpField } from "@coral/react/otp-field";
 import { Popover } from "@coral/react/popover";
 import { Portal } from "@coral/react/portal";
 import { Positioner } from "@coral/react/positioner";
+import { PreviewCard } from "@coral/react/preview-card";
 import { Progress } from "@coral/react/progress";
 import { RadioGroup } from "@coral/react/radio-group";
 import { ScrollArea } from "@coral/react/scroll-area";

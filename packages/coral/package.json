@@ -88,6 +88,10 @@
       "types": "./dist/positioner.d.ts",
       "import": "./dist/positioner.js"
     },
+    "./preview-card": {
+      "types": "./dist/preview-card.d.ts",
+      "import": "./dist/preview-card.js"
+    },
     "./progress": {
       "types": "./dist/progress.d.ts",
       "import": "./dist/progress.js"
