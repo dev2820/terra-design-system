@@ -23,6 +23,7 @@ import { Combobox } from "@coral/react/combobox";
 import { Dialog } from "@coral/react/dialog";
 import { Input as SubpathInput } from "@coral/react/input";
 import { Menu } from "@coral/react/menu";
+import { Menubar } from "@coral/react/menubar";
 import { Meter } from "@coral/react/meter";
 import { NumberInput } from "@coral/react/number-input";
 import { OtpField } from "@coral/react/otp-field";

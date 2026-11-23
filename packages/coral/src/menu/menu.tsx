@@ -10,6 +10,7 @@ import {
   useRender,
   type PropsWithRender,
 } from "../core";
+import { useMenubarContext, type MenubarContextValue } from "../menubar/menubar-context";
 import { Portal as BasePortal, type PortalProps } from "../portal";
 import {
   Positioner as BasePositioner,
@@ -51,6 +52,7 @@ interface OpenOptions {
   focus?: EntryFocus;
 }
 interface MenuContextValue {
+  menubar: MenubarContextValue | null;
   parent: MenuContextValue | null;
   selfRef: MenuRef;
   rootRef: MenuRef;
@@ -144,6 +146,8 @@ export function Root(props: MenuRootProps) {
   const { children, open: openProp, defaultOpen = false, onOpenChange } = props;
 
   const parent = useMenuContext("Root", true);
+  const bar = useMenubarContext("Menu.Root", true);
+  const menubar = parent ? null : bar;
   const [uncontrolledOpen, setOpen] = React.useState(defaultOpen);
   const [point, setPoint] = React.useState<OpenOptions["point"]>();
   const [ready, setReady] = React.useState(false);
@@ -184,6 +188,11 @@ export function Root(props: MenuRootProps) {
     selfRef.current = context;
     pendingRequest.current = null;
   });
+
+  React.useLayoutEffect(() => {
+    return menubar?.register(contentId, selfRef);
+  }, [menubar?.register, contentId]);
+
   React.useLayoutEffect(() => {
     if (open) closeReasonRef.current = null;
     else {
@@ -217,6 +226,7 @@ export function Root(props: MenuRootProps) {
   ) {
     if (nextOpen && parentRef && !parentRef.current?.open) return false;
     if (pendingRequest.current === nextOpen) return true;
+    if (nextOpen && menubar && !menubar.closeOthers(contentId, event)) return false;
     if (nextOpen && parentRef?.current) {
       for (const sibling of parentRef.current.childrenRef.current.values()) {
         if (
@@ -252,6 +262,7 @@ export function Root(props: MenuRootProps) {
   }
 
   const context: MenuContextValue = {
+    menubar,
     parent,
     selfRef,
     rootRef,
@@ -288,6 +299,7 @@ export function Root(props: MenuRootProps) {
     function handleOutside(event: PointerEvent | MouseEvent) {
       const current = selfRef.current!;
       if (event.type === "pointerdown") pressing = true;
+      if (current.menubar?.isTrigger(event.target as Node)) return;
       if (contains(current, event.target as Node)) return;
       const onTrigger = current.triggerRef.current?.contains(event.target as Node);
       if (event.type === "contextmenu") {
@@ -302,6 +314,7 @@ export function Root(props: MenuRootProps) {
     }
     function handleFocus(event: FocusEvent) {
       const current = selfRef.current!;
+      if (current.menubar && current.triggerRef.current?.contains(event.target as Node)) return;
       if (!pressing && !current.ignoreFocusRef.current && !contains(current, event.target as Node))
         current.requestOpen(false, event, "focus-outside");
     }
@@ -357,6 +370,9 @@ export function Trigger(props: MenuTriggerProps) {
 
   const menu = useMenuContext("Trigger");
   const id = useTriggerId(menu, props);
+  const disabled =
+    rest.disabled ?? (render?.props as React.ComponentProps<"button">)?.disabled ?? false;
+
   React.useLayoutEffect(() => {
     menu.triggerKind.current = "button";
   }, [menu.triggerKind]);
@@ -368,18 +384,38 @@ export function Trigger(props: MenuTriggerProps) {
     internalProps: {
       id,
       ref: menu.triggerRef,
+      ...(menu.menubar
+        ? {
+            role: "menuitem",
+            tabIndex: 0,
+            disabled: false,
+            "aria-disabled": disabled ? true : undefined,
+            "data-menubar-item": menu.contentId,
+          }
+        : {}),
       "aria-haspopup": "menu",
       "aria-expanded": menu.open,
       "aria-controls": menu.open ? menu.contentId : undefined,
       "data-open": menu.open ? "" : undefined,
       onClick(event: React.MouseEvent<HTMLElement>) {
-        if (!event.defaultPrevented && !rest.disabled && !event.currentTarget.matches(":disabled"))
+        if (!event.defaultPrevented && !disabled && !event.currentTarget.matches(":disabled"))
           menu.requestOpen(!menu.open, event.nativeEvent, "trigger-press");
+      },
+      onPointerMove(event: React.PointerEvent<HTMLElement>) {
+        if (
+          event.defaultPrevented ||
+          event.pointerType !== "mouse" ||
+          disabled ||
+          !menu.menubar?.hasOpenMenu()
+        )
+          return;
+        if (menu.requestOpen(true, event.nativeEvent, "trigger-hover", { focus: "none" }))
+          focusElement(event.currentTarget);
       },
       onKeyDown(event: React.KeyboardEvent<HTMLElement>) {
         if (
           event.defaultPrevented ||
-          rest.disabled ||
+          disabled ||
           event.currentTarget.matches(":disabled") ||
           isComposing(event) ||
           event.altKey ||
@@ -388,7 +424,12 @@ export function Trigger(props: MenuTriggerProps) {
           event.shiftKey
         )
           return;
-        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        if (menu.menubar && event.key === "Tab" && menu.open) {
+          if (!menu.requestOpen(false, event.nativeEvent, "tab-key")) event.preventDefault();
+        } else if (menu.menubar && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          menu.requestOpen(true, event.nativeEvent, "keyboard");
+        } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
           menu.requestOpen(true, event.nativeEvent, "keyboard", {
             focus: event.key === "ArrowUp" ? "last" : "first",
@@ -599,6 +640,16 @@ export function Content(props: MenuContentProps) {
       event.preventDefault();
       event.stopPropagation();
       menu.requestOpen(false, event.nativeEvent, "keyboard");
+      return;
+    }
+    const root = menu.rootRef.current!;
+    if (root.menubar && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+      event.preventDefault();
+      event.stopPropagation();
+      const next = event.key === (rtl ? "ArrowLeft" : "ArrowRight");
+      const active = event.currentTarget.ownerDocument.activeElement;
+      if (next && active?.getAttribute("aria-haspopup") === "menu") return;
+      root.menubar.move(root.contentId, next ? 1 : -1, event.nativeEvent);
       return;
     }
     const items = getItems(menu);

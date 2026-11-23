@@ -39,7 +39,9 @@ import { Menu } from "@coral/react/menu";
 
 APG Menu Button과 Menu and Menubar 패턴의 팝업 메뉴를 구현합니다. 파츠 이름과
 중첩 방식은 Ark UI Menu를 참고합니다. Menu의 행동은 실제 DOM과 React 생명주기에서
-구현합니다. Menubar, 체크박스·라디오 항목, 가상화와 명령 단축키 등록은 포함하지 않습니다.
+구현합니다. Menubar.Root와 조합하면 최상위 Trigger를 menuitem으로 연결하고 공통
+Tab 진입점·좌우 탐색·메뉴 전환을 제공합니다. 체크박스·라디오 항목, 가상화와 명령
+단축키 등록은 포함하지 않습니다.
 
 HTML의 menu 요소는 li 자식으로 명령 목록을 표현합니다. 이 컴포넌트는
 role=menu와 role=menuitem으로 팝업 메뉴의 의미를 제공합니다. 기본 Item과

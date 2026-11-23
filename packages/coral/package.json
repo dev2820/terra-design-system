@@ -64,6 +64,10 @@
       "types": "./dist/menu.d.ts",
       "import": "./dist/menu.js"
     },
+    "./menubar": {
+      "types": "./dist/menubar.d.ts",
+      "import": "./dist/menubar.js"
+    },
     "./meter": {
       "types": "./dist/meter.d.ts",
       "import": "./dist/meter.js"
