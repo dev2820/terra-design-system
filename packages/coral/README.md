@@ -42,6 +42,7 @@ import { Tabs } from "@coral/react/tabs";
 import { Toggle } from "@coral/react/toggle";
 import { ToggleGroup } from "@coral/react/toggle-group";
 import { Toolbar } from "@coral/react/toolbar";
+import { Tooltip } from "@coral/react/tooltip";
 ```
 
 ## 책임 범위

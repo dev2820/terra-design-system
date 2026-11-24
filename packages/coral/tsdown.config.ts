@@ -35,6 +35,7 @@ export default defineConfig({
     toggle: "src/toggle/index.ts",
     "toggle-group": "src/toggle-group/index.ts",
     toolbar: "src/toolbar/index.ts",
+    tooltip: "src/tooltip/index.ts",
     "use-render": "src/core/index.ts",
   },
   format: "esm",
