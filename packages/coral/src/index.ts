@@ -8,6 +8,7 @@ export * from "./collapsible";
 export * from "./combobox";
 export * from "./core";
 export * from "./dialog";
+export * from "./drawer";
 export * from "./field";
 export * from "./fieldset";
 export * from "./input";

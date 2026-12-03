@@ -12,6 +12,7 @@ export default defineConfig({
     collapsible: "src/collapsible/index.ts",
     combobox: "src/combobox/index.ts",
     dialog: "src/dialog/index.ts",
+    drawer: "src/drawer/index.ts",
     field: "src/field/index.ts",
     fieldset: "src/fieldset/index.ts",
     input: "src/input/index.ts",

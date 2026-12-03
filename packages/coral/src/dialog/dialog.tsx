@@ -4,13 +4,13 @@ import * as React from "react";
 
 import {
   createFocusRestoration,
-  createPartContext,
   focusElement,
   useRender,
   visuallyHiddenStyle,
   type PropsWithRender,
 } from "../core";
 import { Portal as BasePortal, type PortalProps } from "../portal";
+import { DialogContext, useDialogContext } from "./dialog-context";
 import {
   focusInitialElement,
   getDialogManager,
@@ -39,27 +39,6 @@ export interface DialogRootProps {
   modal?: boolean;
   onOpenChange?: (open: boolean, eventDetails: DialogChangeEventDetails) => void;
 }
-
-interface DialogContextValue {
-  open: boolean;
-  modal: boolean;
-  contentId: string;
-  ancestors: string[];
-  triggerRef: React.RefObject<HTMLElement | null>;
-  previousFocusRef: React.RefObject<HTMLElement | null>;
-  backdropRef: React.RefObject<HTMLDivElement | null>;
-  openInteractionRef: React.RefObject<DialogInteractionType>;
-  closeInteractionRef: React.RefObject<DialogInteractionType>;
-  requestOpen: (
-    open: boolean,
-    event: Event,
-    reason: DialogChangeEventDetails["reason"],
-    interaction: DialogInteractionType,
-    trigger?: HTMLElement,
-  ) => void;
-}
-
-const [DialogContext, useDialogContext] = createPartContext<DialogContextValue>("Dialog");
 
 export function Root(props: DialogRootProps) {
   const { children, open: openProp, defaultOpen = false, modal = true, onOpenChange } = props;

@@ -93,15 +93,19 @@ function Fixture({
           <Dialog.Body data-body="">
             {body === undefined ? (
               <>
-                <button data-first="">첫 번째</button>
-                <button data-second="">두 번째</button>
+                <button tabIndex={0} data-first="">
+                  첫 번째
+                </button>
+                <button tabIndex={0} data-second="">
+                  두 번째
+                </button>
               </>
             ) : (
               body
             )}
           </Dialog.Body>
           <Dialog.Footer data-footer="">
-            <Dialog.Close data-close="" {...closeProps}>
+            <Dialog.Close tabIndex={0} data-close="" {...closeProps}>
               닫기
             </Dialog.Close>
           </Dialog.Footer>
@@ -111,12 +115,19 @@ function Fixture({
   );
   return (
     <>
-      <button data-before="">이전</button>
+      {/* Explicit tabIndex opts buttons into keyboard/click focus on macOS WebKit. */}
+      <button tabIndex={0} data-before="">
+        이전
+      </button>
       <Dialog.Root {...rootProps}>
-        <Dialog.Trigger {...triggerProps}>열기</Dialog.Trigger>
+        <Dialog.Trigger tabIndex={0} {...triggerProps}>
+          열기
+        </Dialog.Trigger>
         {portal ? <Dialog.Portal data-portal="">{contents}</Dialog.Portal> : contents}
       </Dialog.Root>
-      <button data-after="">다음</button>
+      <button tabIndex={0} data-after="">
+        다음
+      </button>
     </>
   );
 }
@@ -173,7 +184,9 @@ function TriggerlessExample() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button onClick={() => setOpen(true)}>외부에서 열기</button>
+      <button tabIndex={0} onClick={() => setOpen(true)}>
+        외부에서 열기
+      </button>
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
           <Dialog.Content aria-label="설정">
@@ -190,8 +203,14 @@ function RemovableControls() {
   const [visible, setVisible] = useState(true);
   return (
     <>
-      {visible && <button onClick={() => setVisible(false)}>제거</button>}
-      <button data-second="">남은 버튼</button>
+      {visible && (
+        <button tabIndex={0} onClick={() => setVisible(false)}>
+          제거
+        </button>
+      )}
+      <button tabIndex={0} data-second="">
+        남은 버튼
+      </button>
     </>
   );
 }
@@ -695,10 +714,14 @@ describe("Dialog", () => {
         <Fixture
           body={
             <>
-              <button data-first="">일반 첫 번째</button>
+              <button tabIndex={0} data-first="">
+                일반 첫 번째
+              </button>
               <button tabIndex={2}>우선 둘</button>
               <button tabIndex={1}>우선 하나</button>
-              <button data-second="">일반 두 번째</button>
+              <button tabIndex={0} data-second="">
+                일반 두 번째
+              </button>
             </>
           }
         />,

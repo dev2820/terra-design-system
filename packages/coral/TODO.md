@@ -32,7 +32,7 @@ Coral은 WAI-ARIA APG 목록을 컴포넌트 목록으로 그대로 구현하지
 - [x] Combobox — 검색과 선택 값을 분리하고 단일·다중 선택, 키보드 탐색, 팝업 배치와 네이티브 select 기반 Form 연동을 제공한다.
 - [x] Context Menu — Menu.ContextTrigger로 우클릭·키보드 호출과 좌표 배치를 제공한다.
 - [x] Dialog — 모달·비모달 선택과 Parts, 포커스 이동·복원, 모달의 포커스 순환·외부 비활성화·Scroll Lock을 제공한다.
-- [ ] Drawer (popover 선행)
+- [x] Drawer — Dialog 조합과 네 방향 드래그 닫기, Grabber와 본문 조작 보존을 제공한다.
 - [x] Field
 - [x] Fieldset
 - [x] Form — 네이티브 `<form>`으로 충분하므로 별도 컴포넌트를 제공하지 않는다.
@@ -59,6 +59,11 @@ Coral은 WAI-ARIA APG 목록을 컴포넌트 목록으로 그대로 구현하지
 - [x] Toggle Group — Toggle 기반 단일·다중 선택과 방향키 포커스 이동을 Root와 Item으로 제공한다.
 - [x] Toolbar
 - [x] Tooltip
+
+## 추가 컴포넌트 검토
+
+- [ ] Carousel — 수동·자동 회전, Focus·Hover 시 정지와 비순환 경계를 구현한다.
+      자동 회전용 Timer 주입의 필요성과 계약을 검토한다.
 
 ## 공통 공개 컴포넌트
 
@@ -87,8 +92,6 @@ Coral은 WAI-ARIA APG 목록을 컴포넌트 목록으로 그대로 구현하지
       완성한다.
 - [x] Dialog와 Alert Dialog는 Focus 이동·순환·복원, 외부 영역 비활성화와
       Scroll Lock을 실제 DOM 동작으로 완성한다.
-- [ ] Carousel은 수동·자동 회전, Focus·Hover 일시 정지와 비순환 경계를
-      컴포넌트에서 완성하되 Timer 주입 계약을 별도로 검토한다.
 
 각 항목은 기존 Bison 구현을 완료 상태로 이전한 것이 아니다. Bison에서 확인한
 접근성 조건을 Coral의 렌더링 계층에서 다시 검토하고 구현하기 위한 목록이다.

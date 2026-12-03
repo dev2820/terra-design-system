@@ -21,6 +21,7 @@ import { CheckboxGroup } from "@coral/react/checkbox-group";
 import { Collapsible } from "@coral/react/collapsible";
 import { Combobox } from "@coral/react/combobox";
 import { Dialog } from "@coral/react/dialog";
+import { Drawer } from "@coral/react/drawer";
 import { Input as SubpathInput } from "@coral/react/input";
 import { Menu } from "@coral/react/menu";
 import { Menubar } from "@coral/react/menubar";
