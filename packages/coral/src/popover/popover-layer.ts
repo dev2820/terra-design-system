@@ -1,4 +1,4 @@
-import { focusElement, isElementAvailableForFocus } from "../core";
+import { createOutsidePress, focusElement, isElementAvailableForFocus } from "../core";
 import type { PopoverFocusTarget, PopoverInteractionType } from "./popover";
 
 export interface PopoverLayer {
@@ -78,49 +78,17 @@ export function focusInitialElement(layer: PopoverLayer, interaction: PopoverInt
   if (!focusElement(first)) focusElement(content);
 }
 
-interface PointerStart {
-  layer: PopoverLayer;
-  id: number;
-  x: number;
-  y: number;
-  interaction: PopoverInteractionType;
-  released: boolean;
-}
-
 const managers = new WeakMap<Document, ReturnType<typeof createManager>>();
-
-function isScrollbarPress(event: PointerEvent) {
-  const target = event.target;
-  if (!(target instanceof HTMLElement)) return false;
-  const rect = target.getBoundingClientRect();
-  const style = getComputedStyle(target);
-  const verticalScrollbar =
-    target.offsetWidth -
-    target.clientWidth -
-    parseFloat(style.borderLeftWidth) -
-    parseFloat(style.borderRightWidth);
-  const horizontalScrollbar =
-    target.offsetHeight -
-    target.clientHeight -
-    parseFloat(style.borderTopWidth) -
-    parseFloat(style.borderBottomWidth);
-  return (
-    (verticalScrollbar > 0 &&
-      (event.clientX < rect.left + target.clientLeft ||
-        event.clientX >= rect.left + target.clientLeft + target.clientWidth)) ||
-    (horizontalScrollbar > 0 && event.clientY >= rect.top + target.clientTop + target.clientHeight)
-  );
-}
 
 function createManager(document: Document) {
   const layers: PopoverLayer[] = [];
-  let pointerStart: PointerStart | null = null;
+  let outsidePress: ReturnType<typeof createOutsidePress<PopoverLayer>> | null = null;
 
   function handleFocus(event: FocusEvent) {
     const layer = layers.at(-1);
     if (
       layer &&
-      !pointerStart &&
+      !outsidePress?.isPressing() &&
       event.target instanceof HTMLElement &&
       !layer.content.contains(event.target)
     ) {
@@ -136,73 +104,25 @@ function createManager(document: Document) {
     }
   }
 
-  function handlePointerDown(event: PointerEvent) {
-    const layer = layers.at(-1);
-    pointerStart = null;
-    if (
-      !layer ||
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      !event.isPrimary ||
-      event.composedPath().includes(layer.content) ||
-      isScrollbarPress(event)
-    )
-      return;
-    pointerStart = {
-      layer,
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      interaction: event.pointerType as PopoverInteractionType,
-      released: false,
-    };
-  }
-
-  function handlePointerUp(event: PointerEvent) {
-    if (!pointerStart) return;
-    pointerStart.released =
-      !event.defaultPrevented &&
-      event.pointerId === pointerStart.id &&
-      !event.composedPath().includes(pointerStart.layer.content) &&
-      Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) <= 10;
-  }
-
-  function handleClick(event: MouseEvent) {
-    const start = pointerStart;
-    pointerStart = null;
-    const trigger = start?.layer.trigger();
-    if (
-      start?.released &&
-      start.layer === layers.at(-1) &&
-      !event.defaultPrevented &&
-      !event.composedPath().includes(start.layer.content) &&
-      !(trigger && event.composedPath().includes(trigger))
-    ) {
-      start.layer.dismiss(event, "outside-press", start.interaction);
-    }
-  }
-
-  function handlePointerCancel() {
-    pointerStart = null;
-  }
-
   function listen() {
     document.addEventListener("focusin", handleFocus);
     document.addEventListener("keydown", handleKeyDown);
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("pointerup", handlePointerUp);
-    document.addEventListener("pointercancel", handlePointerCancel);
-    document.addEventListener("click", handleClick);
+    outsidePress = createOutsidePress(document, {
+      getTarget: () => layers.at(-1) ?? null,
+      isInside: (layer, event) => event.composedPath().includes(layer.content),
+      onOutsidePress(layer, event, interaction) {
+        const trigger = layer.trigger();
+        if (layer === layers.at(-1) && !(trigger && event.composedPath().includes(trigger)))
+          layer.dismiss(event, "outside-press", interaction);
+      },
+    });
   }
 
   function unlisten() {
     document.removeEventListener("focusin", handleFocus);
     document.removeEventListener("keydown", handleKeyDown);
-    document.removeEventListener("pointerdown", handlePointerDown);
-    document.removeEventListener("pointerup", handlePointerUp);
-    document.removeEventListener("pointercancel", handlePointerCancel);
-    document.removeEventListener("click", handleClick);
-    pointerStart = null;
+    outsidePress?.dispose();
+    outsidePress = null;
   }
 
   return {

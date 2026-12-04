@@ -4,6 +4,7 @@ import * as React from "react";
 
 import {
   createFocusRestoration,
+  createOutsidePress,
   createPartContext,
   isInHoverBridge,
   useRender,
@@ -265,17 +266,20 @@ export function Root(props: PreviewCardRootProps) {
       event.preventDefault();
       settings.current.dismiss(event, "escape-key");
     }
-    function handleOutside(event: PointerEvent) {
-      const current = settings.current;
+    function handlePointerDown(event: PointerEvent) {
       if (event.pointerType === "mouse") pointerTarget.current = event.target;
-      if (
-        event.defaultPrevented ||
-        event.composedPath().includes(current.triggerRef.current!) ||
-        event.composedPath().includes(current.positionerRef.current!)
-      )
-        return;
-      current.dismiss(event, "outside-press");
     }
+    const outsidePress = createOutsidePress(document, {
+      getTarget: () => settings.current,
+      isInside(current, event) {
+        const path = event.composedPath();
+        return (
+          path.includes(current.triggerRef.current!) ||
+          path.includes(current.positionerRef.current!)
+        );
+      },
+      onOutsidePress: (_, event) => settings.current.dismiss(event, "outside-press"),
+    });
     function handlePointerMove(event: PointerEvent) {
       const current = settings.current;
       if (event.pointerType !== "mouse") return;
@@ -308,14 +312,15 @@ export function Root(props: PreviewCardRootProps) {
         settings.current.blur(event);
     }
     document.addEventListener("keydown", handleKeyDown);
-    document.addEventListener("pointerdown", handleOutside);
+    document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("pointermove", handlePointerMove);
     document.addEventListener("focusin", handleFocus);
     return () => {
       cards.delete(token);
       if (!cards.size) openCards.delete(document);
       document.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("pointerdown", handleOutside);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      outsidePress.dispose();
       document.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("focusin", handleFocus);
     };

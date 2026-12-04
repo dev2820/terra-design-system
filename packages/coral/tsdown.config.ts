@@ -18,6 +18,7 @@ export default defineConfig({
     input: "src/input/index.ts",
     menu: "src/menu/index.ts",
     menubar: "src/menubar/index.ts",
+    "navigation-menu": "src/navigation-menu/index.ts",
     meter: "src/meter/index.ts",
     "number-input": "src/number-input/index.ts",
     "otp-field": "src/otp-field/index.ts",

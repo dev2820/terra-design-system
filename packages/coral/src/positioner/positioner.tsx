@@ -25,6 +25,7 @@ export interface PositionerProps extends PropsWithRender<
   Omit<React.ComponentProps<"div">, "popover">
 > {
   open: boolean;
+  keepMounted?: boolean;
   anchorRef: React.RefObject<PositionerAnchor | null>;
   side?: PositionerSide;
   align?: PositionerAlign;
@@ -84,6 +85,7 @@ function clamp(value: number, min: number, max: number) {
 export function Positioner(props: PositionerProps) {
   const {
     open,
+    keepMounted = false,
     anchorRef,
     side = "bottom",
     align = "center",
@@ -329,5 +331,5 @@ export function Positioner(props: PositionerProps) {
       "data-align": placement.align,
     },
   });
-  return open ? element : null;
+  return open || keepMounted ? element : null;
 }

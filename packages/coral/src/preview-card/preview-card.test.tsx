@@ -123,6 +123,65 @@ const getPositioner = () => document.querySelector<HTMLDivElement>("[data-positi
 const getBefore = () => document.querySelector<HTMLButtonElement>("[data-before]")!;
 const getAfter = () => document.querySelector<HTMLButtonElement>("[data-after]")!;
 const getOutside = () => document.querySelector<HTMLButtonElement>("[data-outside]")!;
+function dispatchPointer(
+  target: Element,
+  type: string,
+  options: PointerEventInit = {},
+  prevented = false,
+) {
+  const event = new PointerEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    button: 0,
+    isPrimary: true,
+    pointerId: 1,
+    pointerType: "mouse",
+    clientX: 5,
+    clientY: 5,
+    ...options,
+  });
+  if (prevented) event.preventDefault();
+  target.dispatchEvent(event);
+}
+
+function dispatchGesture(
+  inside: Element,
+  outside: Element,
+  gesture: "inside-drag" | "outside-drag" | "touch-scroll" | "secondary" | "cancel" | "prevented",
+) {
+  const target = gesture === "inside-drag" ? inside : outside;
+  const options: PointerEventInit =
+    gesture === "secondary"
+      ? { button: 2 }
+      : gesture === "touch-scroll"
+        ? { pointerType: "touch" }
+        : {};
+  dispatchPointer(target, "pointerdown", options, gesture === "prevented");
+  if (gesture === "cancel" || gesture === "touch-scroll")
+    dispatchPointer(outside, "pointercancel", options);
+  dispatchPointer(outside, "pointerup", {
+    ...options,
+    clientX: gesture === "outside-drag" || gesture === "touch-scroll" ? 50 : 5,
+  });
+  outside.dispatchEvent(
+    new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      detail: 1,
+      button: options.button ?? 0,
+    }),
+  );
+}
+
+const gestures = [
+  "inside-drag",
+  "outside-drag",
+  "touch-scroll",
+  "secondary",
+  "cancel",
+  "prevented",
+] as const;
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function expectOpen() {
@@ -649,6 +708,21 @@ describe("PreviewCard", () => {
       false,
       expect.objectContaining({ reason: "outside-press" }),
     );
+  });
+
+  it.each(gestures)("%s 포인터 동작을 외부 클릭으로 처리하지 않는다", async (gesture) => {
+    const onOpenChange = vi.fn();
+    render(<Fixture rootProps={{ onOpenChange }} body={<InteractiveBody />} />);
+    await openPreview();
+    onOpenChange.mockClear();
+    dispatchGesture(
+      page.getByRole("link", { name: "프로필 보기" }).element(),
+      getOutside(),
+      gesture,
+    );
+    await new Promise(requestAnimationFrame);
+    expect(getContent()).not.toBeNull();
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   it.each(["touch", "pen"])("%s 포인터로 호버 미리보기를 열지 않는다", async (pointerType) => {

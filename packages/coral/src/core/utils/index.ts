@@ -1,6 +1,7 @@
 export * from "./are-values-equal";
 export * from "./create-part-context";
 export * from "./create-focus-restoration";
+export * from "./create-outside-press";
 export * from "./focus-element";
 export * from "./is-in-hover-bridge";
 export * from "./remove-scroll";

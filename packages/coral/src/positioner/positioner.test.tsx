@@ -155,6 +155,37 @@ describe("Positioner", () => {
     expect(getPositioner()).toBeNull();
   });
 
+  it("keepMounted이면 닫힌 동안 표시하지 않은 요소를 유지하고 열 때만 배치한다", async () => {
+    const onPlacementChange = vi.fn();
+    const view = render(<Fixture positionerProps={{ keepMounted: true, onPlacementChange }} />);
+    const positioner = getPositioner()!;
+    expect(positioner.getAttribute("popover")).toBe("manual");
+    expect(positioner.matches(":popover-open")).toBe(false);
+    expect(positioner.hasAttribute("data-open")).toBe(false);
+    expect(positioner.checkVisibility()).toBe(false);
+    expect(getComputedStyle(getAnchor()).getPropertyValue("anchor-name")).toBe("none");
+    expect(onPlacementChange).not.toHaveBeenCalled();
+
+    view.rerender(<Fixture open positionerProps={{ keepMounted: true, onPlacementChange }} />);
+    await expectPositioned();
+    expect(getPositioner()).toBe(positioner);
+    expect(positioner.hasAttribute("data-open")).toBe(true);
+    expect(positioner.checkVisibility()).toBe(true);
+
+    view.rerender(<Fixture positionerProps={{ keepMounted: true, onPlacementChange }} />);
+    expect(getPositioner()).toBe(positioner);
+    expect(positioner.matches(":popover-open")).toBe(false);
+    expect(positioner.checkVisibility()).toBe(false);
+    expect(getComputedStyle(getAnchor()).getPropertyValue("anchor-name")).toBe("none");
+    expect(onPlacementChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it("keepMounted이면 닫힌 요소를 서버 HTML에 포함한다", () => {
+    const html = renderToString(<Fixture positionerProps={{ keepMounted: true }} />);
+    expect(html).toContain('popover="manual"');
+    expect(html).toContain("패널 작업");
+  });
+
   it("첫 레이아웃에서 기준점 배치를 준비한다", () => {
     render(<Fixture open positionerProps={{ sideOffset: 6, align: "start" }} />);
     expect(getPositioner()!.getBoundingClientRect().top).toBeCloseTo(

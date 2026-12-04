@@ -40,7 +40,7 @@ Coral은 WAI-ARIA APG 목록을 컴포넌트 목록으로 그대로 구현하지
 - [x] Menu — 버튼·컨텍스트 호출, 중첩 Root와 TriggerItem, 항목 탐색·실행과 계층별 포커스 관리를 제공한다.
 - [x] Menubar — Menu 조합으로 최상위 항목의 공통 Tab 진입점, 좌우 탐색과 열린 메뉴 간 전환을 제공한다.
 - [x] Meter — 기본 측정값·포맷·Parts를 제공하고 원형과 임계값 구간 판정은 제외한다.
-- [ ] Navigation Menu (popover 선행)
+- [x] Navigation Menu — APG Disclosure Navigation 기반으로 항목별 패널, 단일 열림 상태, 닫기와 방향키 이동, 선택적 Positioner 배치를 제공한다.
 - [x] Number Field — Coral에서는 NumberInput으로 네이티브 숫자 입력과 증감 버튼을 제공한다.
 - [x] OTP Field — Root, Label, Control, Input, HiddenInput, Separator로 숫자·영문·영숫자 인증번호를 조합한다.
 - [x] Popover — 비모달 패널의 Parts, 제목·설명 자동 연결, 상대 배치·화면 경계 보정과 포커스·닫기를 제공한다.

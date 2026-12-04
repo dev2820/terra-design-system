@@ -14,6 +14,7 @@ export * from "./fieldset";
 export * from "./input";
 export * from "./menu";
 export * from "./menubar";
+export * from "./navigation-menu";
 export * from "./meter";
 export * from "./number-input";
 export * from "./otp-field";
