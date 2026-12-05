@@ -34,6 +34,7 @@ export default defineConfig({
     slider: "src/slider/index.ts",
     switch: "src/switch/index.ts",
     tabs: "src/tabs/index.ts",
+    toast: "src/toast/index.ts",
     toggle: "src/toggle/index.ts",
     "toggle-group": "src/toggle-group/index.ts",
     toolbar: "src/toolbar/index.ts",

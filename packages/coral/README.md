@@ -41,6 +41,7 @@ import { Separator } from "@coral/react/separator";
 import { Slider } from "@coral/react/slider";
 import { Switch } from "@coral/react/switch";
 import { Tabs } from "@coral/react/tabs";
+import { Toast } from "@coral/react/toast";
 import { Toggle } from "@coral/react/toggle";
 import { ToggleGroup } from "@coral/react/toggle-group";
 import { Toolbar } from "@coral/react/toolbar";

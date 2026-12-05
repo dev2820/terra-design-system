@@ -136,6 +136,10 @@
       "types": "./dist/tabs.d.ts",
       "import": "./dist/tabs.js"
     },
+    "./toast": {
+      "types": "./dist/toast.d.ts",
+      "import": "./dist/toast.js"
+    },
     "./toggle": {
       "types": "./dist/toggle.d.ts",
       "import": "./dist/toggle.js"

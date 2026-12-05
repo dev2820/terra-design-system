@@ -13,3 +13,4 @@ export * from "./clamp";
 export * from "./rounding-tolerance";
 export * from "./snap";
 export * from "./decimal-places";
+export * from "./create-swipe";

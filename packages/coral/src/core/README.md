@@ -68,3 +68,23 @@ DOM에서 분리되었거나 숨김·inert·disabled 상태이면 `false`를 반
 
 닫을 레이어의 선택, Trigger를 바깥으로 볼지 여부와 닫기 요청은 사용하는 컴포넌트가
 관리한다. Popover, Preview Card와 Navigation Menu가 같은 판정을 사용한다.
+
+## createSwipe
+
+`createSwipe(element, options)`는 요소를 한 포인터로 끌어 닫는 제스처를 판정한다.
+요소의 pointerdown 핸들러에서 `start(event)`를 호출하면 추적을 시작한다. 사용자가
+취소한 이벤트, 보조 버튼, 기본 포인터가 아닌 입력과 `canStart`가 거부한 대상은
+제외한다. `getDirections`가 허용한 방향 중 이동이 양수이고 직교 방향 이동보다
+작지 않은 첫 방향으로 6px 이후 드래그를 시작한다.
+
+놓았을 때 해당 축 크기의 25% 이상 이동했거나 마지막 100ms 안의 속도가 0.7px/ms
+이상이면 `onSwipe`를 호출한다. 드래그 상태와 방향, 부호 있는 이동 거리는
+`onChange`로 전달한다. 터치는 네이티브 스크롤을 유지하기 위해 touchmove로 추적하고,
+pointercancel, 포인터 캡처 해제, 두 번째 포인터와 창의 포커스 상실은 드래그를
+취소한다. `consumeClick(event)`은 드래그가 만든 클릭인지 반환한다. `dispose()`는
+문서 리스너를 제거한다.
+
+`canStartSwipe(event, container, handle)`은 상호작용 요소, 스크롤 영역과 마우스로
+선택할 수 있는 텍스트에서 시작한 누름을 제외한다. `handle`이면 스크롤과 텍스트
+검사를 생략한다. 닫기 요청과 이동 표현은 사용하는 컴포넌트가 관리한다. Drawer와
+Toast가 같은 판정을 사용한다.
